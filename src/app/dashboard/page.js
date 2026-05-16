@@ -2,6 +2,7 @@
 import useAuth from "@/hooks/useAuth";
 
 export default function Dashboard() {
+  useAuth();
   return (
     <div className="bg-[#0B1220] min-h-screen text-white">
 

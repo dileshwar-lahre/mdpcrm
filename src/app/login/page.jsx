@@ -13,16 +13,20 @@ export default function LoginPage() {
   const router = useRouter();
 
   const [email, setEmail] = useState("");
-
-  const [password, setPassword] =
-    useState("");
+  const [password, setPassword] = useState("");
 
   const [loading, setLoading] =
+    useState(false);
+
+  const [googleLoading, setGoogleLoading] =
     useState(false);
 
   const [message, setMessage] =
     useState("");
 
+  // =========================
+  // MANUAL LOGIN
+  // =========================
   const handleLogin = async () => {
 
     try {
@@ -53,9 +57,10 @@ export default function LoginPage() {
 
       if (!response.ok) {
 
-        setMessage(data.error);
-
-        setLoading(false);
+        setMessage(
+          data.error ||
+          "Login failed"
+        );
 
         return;
       }
@@ -75,23 +80,54 @@ export default function LoginPage() {
         "Login Successful 🚀"
       );
 
-      setTimeout(() => {
+      // DIRECT REDIRECT
+      router.replace("/dashboard");
 
-        router.push("/dashboard");
+    }
 
-      }, 1500);
+    catch (error) {
 
-    } catch (error) {
+      console.log(error);
 
       setMessage(
         "Something went wrong"
       );
 
-    } finally {
+    }
+
+    finally {
 
       setLoading(false);
 
     }
+
+  };
+
+  // =========================
+  // GOOGLE LOGIN
+  // =========================
+  const handleGoogleLogin = () => {
+
+    try {
+
+      setGoogleLoading(true);
+
+      // IMPORTANT
+      // FULL PAGE REDIRECT
+      window.location.assign(
+        "/api/auth/google"
+      );
+
+    }
+
+    catch (error) {
+
+      console.log(error);
+
+      setGoogleLoading(false);
+
+    }
+
   };
 
   return (
@@ -104,7 +140,7 @@ export default function LoginPage() {
         {/* CLOSE */}
         <button
           onClick={() => router.push("/")}
-          className="absolute top-3 right-3 text-gray-400 hover:text-white"
+          className="absolute top-3 right-3 text-gray-400 hover:text-white transition"
         >
           <FaTimes />
         </button>
@@ -151,6 +187,7 @@ export default function LoginPage() {
           <input
             type="email"
             placeholder="Email"
+            autoComplete="email"
             className="w-full p-3 rounded-lg bg-black/30 border border-white/10 text-white focus:border-cyan-500 outline-none"
             value={email}
             onChange={(e) =>
@@ -162,6 +199,7 @@ export default function LoginPage() {
           <input
             type="password"
             placeholder="Password"
+            autoComplete="current-password"
             className="w-full p-3 rounded-lg bg-black/30 border border-white/10 text-white focus:border-cyan-500 outline-none"
             value={password}
             onChange={(e) =>
@@ -173,7 +211,8 @@ export default function LoginPage() {
           <div className="text-right">
 
             <button
-              className="text-xs text-cyan-400 hover:text-cyan-300"
+              type="button"
+              className="text-xs text-cyan-400 hover:text-cyan-300 transition"
             >
               Forgot Password?
             </button>
@@ -182,9 +221,10 @@ export default function LoginPage() {
 
           {/* LOGIN BUTTON */}
           <button
+            type="button"
             onClick={handleLogin}
             disabled={loading}
-            className="w-full py-3 bg-cyan-500 text-black font-medium rounded-lg hover:bg-cyan-600 transition"
+            className="w-full py-3 bg-cyan-500 text-black font-medium rounded-lg hover:bg-cyan-600 transition disabled:opacity-50"
           >
 
             {loading
@@ -210,16 +250,23 @@ export default function LoginPage() {
 
         </div>
 
-        {/* GOOGLE */}
-        <button className="w-full flex items-center justify-center gap-2 py-3 bg-white text-black rounded-lg font-medium hover:bg-gray-200 transition">
+        {/* GOOGLE LOGIN */}
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          disabled={googleLoading}
+          className="w-full flex items-center justify-center gap-3 bg-white text-black px-5 py-3 rounded-xl font-medium hover:bg-gray-200 transition disabled:opacity-50"
+        >
 
-          <FaGoogle className="text-red-500" />
+          <FaGoogle />
 
-          Continue with Google
+          {googleLoading
+            ? "Redirecting..."
+            : "Continue with Google"}
 
         </button>
 
-        {/* REGISTER LINK */}
+        {/* REGISTER */}
         <div className="mt-5 text-center">
 
           <span className="text-gray-400 text-sm">
@@ -229,10 +276,11 @@ export default function LoginPage() {
           </span>
 
           <button
+            type="button"
             onClick={() =>
               router.push("/register")
             }
-            className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm font-medium"
+            className="ml-2 text-cyan-400 hover:text-cyan-300 text-sm font-medium transition"
           >
 
             Register
@@ -244,5 +292,7 @@ export default function LoginPage() {
       </div>
 
     </div>
+
   );
+
 }

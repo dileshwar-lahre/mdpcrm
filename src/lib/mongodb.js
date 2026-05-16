@@ -1,26 +1,96 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
+const MONGODB_URI =
+  process.env.MONGODB_URI;
+
+// CHECK ENV
 
 if (!MONGODB_URI) {
-  throw new Error("MONGODB_URI missing in .env.local");
+
+  throw new Error(
+    "Please add MONGODB_URI in .env.local"
+  );
+
 }
 
-let cached = global.mongoose;
+// GLOBAL CACHE
+
+let cached =
+  global.mongoose;
 
 if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null };
+
+  cached =
+    global.mongoose = {
+
+      conn: null,
+
+      promise: null,
+
+    };
+
 }
 
-export async function connectDB() {
-  if (cached.conn) return cached.conn;
+// DATABASE CONNECT FUNCTION
 
-  if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI).then((mongoose) => {
-      return mongoose;
-    });
+export async function connectDB() {
+
+  // ALREADY CONNECTED
+
+  if (cached.conn) {
+
+    return cached.conn;
+
   }
 
-  cached.conn = await cached.promise;
+  // CREATE NEW CONNECTION
+
+  if (!cached.promise) {
+
+    const opts = {
+
+      bufferCommands: false,
+
+    };
+
+    cached.promise =
+      mongoose
+        .connect(
+          MONGODB_URI,
+          opts
+        )
+        .then((mongoose) => {
+
+          console.log(
+            "MongoDB Connected 🚀"
+          );
+
+          return mongoose;
+
+        });
+
+  }
+
+  try {
+
+    cached.conn =
+      await cached.promise;
+
+  }
+
+  catch (error) {
+
+    cached.promise = null;
+
+    console.log(
+      "MongoDB Error ❌",
+      error
+    );
+
+    throw error;
+
+  }
+
   return cached.conn;
+
 }
